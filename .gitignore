@@ -1,0 +1,23 @@
+node_modules/
+dist/
+*.log
+capture/
+.capture/
+*.test.js
+.DS_Store
+coverage/
+
+# Sensitive data files
+login.txt
+*.env
+*.env.local
+*.env.*.local
+*.key
+*.pem
+*.p12
+*.p8
+*.secret
+*.credentials
+config.json
+secrets.json
+
