@@ -1,11 +1,11 @@
 # Httpscrapper Record
 
-A browser recording tool that captures HTTP requests and saves HTML/JS responses for analysis and replay.
+A browser recording tool that captures HTTP requests and saves HTML/JS/JSON responses for analysis and replay.
 
 ## Features
 
 - Records all network requests during a browser session
-- Saves HTML and JavaScript responses to disk
+- Saves HTML, JavaScript, and JSON responses to disk
 - Exports structured JSONL log of all requests
 - Generates index mapping URLs to saved files
 - Domain filtering (include/exclude)
@@ -65,7 +65,8 @@ capture/
 ├── index.json              # Summary + URL → filename mapping
 └── responses/
     ├── html/               # Saved HTML files
-    └── js/                 # Saved JavaScript files
+    ├── js/                 # Saved JavaScript files
+    └── json/               # Saved JSON files
 ```
 
 ### requests.jsonl
@@ -113,7 +114,8 @@ Summary and mapping:
     "totalRequests": 127,
     "savedResponses": {
       "html": 3,
-      "js": 15
+      "js": 15,
+      "json": 24
     }
   },
   "responses": {
@@ -163,4 +165,3 @@ npm run build
 ## License
 
 MIT
-

@@ -1,6 +1,11 @@
-import * as fs from 'fs/promises';
-import * as path from 'path';
-import { IndexFile, IndexResponse, FilterConfig, ResponseMetadata } from '../types';
+import * as fs from "fs/promises";
+import * as path from "path";
+import {
+  IndexFile,
+  IndexResponse,
+  FilterConfig,
+  ResponseMetadata,
+} from "../types";
 
 export class IndexBuilder {
   private filePath: string;
@@ -8,11 +13,14 @@ export class IndexBuilder {
   private targetUrl: string;
   private totalRequests: number = 0;
   private savedResponses: Map<string, ResponseMetadata> = new Map();
-  private responseRequestInfo: Map<string, { requestId: string; timestamp: number }> = new Map();
+  private responseRequestInfo: Map<
+    string,
+    { requestId: string; timestamp: number }
+  > = new Map();
   private filters: FilterConfig;
 
   constructor(outputDir: string, targetUrl: string, filters: FilterConfig) {
-    this.filePath = path.join(outputDir, 'index.json');
+    this.filePath = path.join(outputDir, "index.json");
     this.startTime = Date.now();
     this.targetUrl = targetUrl;
     this.filters = filters;
@@ -35,7 +43,11 @@ export class IndexBuilder {
   /**
    * Set request info for a response
    */
-  setResponseRequestInfo(url: string, requestId: string, timestamp: number): void {
+  setResponseRequestInfo(
+    url: string,
+    requestId: string,
+    timestamp: number
+  ): void {
     this.responseRequestInfo.set(url, { requestId, timestamp });
   }
 
@@ -44,23 +56,28 @@ export class IndexBuilder {
    */
   async build(): Promise<void> {
     const duration = Date.now() - this.startTime;
-    
-    // Count HTML and JS responses
+
+    // Count HTML, JS and JSON responses
     let htmlCount = 0;
     let jsCount = 0;
-    
+    let jsonCount = 0;
+
     const responses: Record<string, IndexResponse> = {};
-    
+
     for (const [url, metadata] of this.savedResponses.entries()) {
       if (metadata.filename) {
-        const isHTML = metadata.filename.startsWith('html/');
-        if (isHTML) {
+        if (metadata.filename.startsWith("html/")) {
           htmlCount++;
+        } else if (metadata.filename.startsWith("json/")) {
+          jsonCount++;
         } else {
           jsCount++;
         }
-        
-        const requestInfo = this.responseRequestInfo.get(url) || { requestId: url, timestamp: 0 };
+
+        const requestInfo = this.responseRequestInfo.get(url) || {
+          requestId: url,
+          timestamp: 0,
+        };
         responses[url] = {
           filename: metadata.filename,
           status: metadata.status,
@@ -81,6 +98,7 @@ export class IndexBuilder {
         savedResponses: {
           html: htmlCount,
           js: jsCount,
+          json: jsonCount,
         },
       },
       responses,
@@ -90,8 +108,6 @@ export class IndexBuilder {
       },
     };
 
-    await fs.writeFile(this.filePath, JSON.stringify(index, null, 2), 'utf-8');
+    await fs.writeFile(this.filePath, JSON.stringify(index, null, 2), "utf-8");
   }
-
 }
-

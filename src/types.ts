@@ -39,6 +39,7 @@ export interface IndexFile {
     savedResponses: {
       html: number;
       js: number;
+      json: number;
     };
   };
   responses: Record<string, IndexResponse>;
@@ -68,4 +69,3 @@ export interface RecorderConfig {
   filters: FilterConfig;
   redaction: RedactionConfig;
 }
-

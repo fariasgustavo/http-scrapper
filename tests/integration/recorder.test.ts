@@ -23,7 +23,7 @@ function createTestServer(): http.Server {
     if (pathname === "/" || pathname === "/index.html") {
       res.writeHead(200, { "Content-Type": "text/html" });
       res.end(
-        '<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Test</h1><script src="/app.js"></script></body></html>'
+        '<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Test</h1><script src="/app.js"></script><script>fetch("/api/data").catch(() => {});</script></body></html>'
       );
     } else if (pathname === "/app.js") {
       res.writeHead(200, { "Content-Type": "application/javascript" });
@@ -98,7 +98,7 @@ describe("Recorder Integration Tests", () => {
     }
   });
 
-  it("should record a simple page load and save HTML/JS", async () => {
+  it("should record a simple page load and save HTML/JS/JSON", async () => {
     const config: RecorderConfig = {
       url: TEST_SERVER_URL,
       outputDir: TEST_OUTPUT_DIR,
@@ -147,15 +147,19 @@ describe("Recorder Integration Tests", () => {
     expect(index.metadata.targetUrl).toBe(TEST_SERVER_URL);
     expect(index.responses).toBeDefined();
 
-    // Check that HTML and JS files were saved
+    // Check that HTML, JS and JSON files were saved
     const htmlDir = path.join(TEST_OUTPUT_DIR, "responses", "html");
     const jsDir = path.join(TEST_OUTPUT_DIR, "responses", "js");
+    const jsonDir = path.join(TEST_OUTPUT_DIR, "responses", "json");
 
     const htmlFiles = await fs.readdir(htmlDir).catch(() => []);
     const jsFiles = await fs.readdir(jsDir).catch(() => []);
+    const jsonFiles = await fs.readdir(jsonDir).catch(() => []);
 
     expect(htmlFiles.length).toBeGreaterThan(0);
+    expect(jsonFiles.length).toBeGreaterThan(0);
     expect(jsFiles.length).toBeGreaterThan(0);
+    expect(index.metadata.savedResponses.json).toBeGreaterThan(0);
   }, 30000);
 
   it("should apply domain filters correctly", async () => {
